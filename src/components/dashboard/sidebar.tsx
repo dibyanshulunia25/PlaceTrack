@@ -85,7 +85,7 @@ export function Sidebar() {
                       : "text-muted-foreground hover:bg-[var(--bg-elevated)] hover:text-foreground"
                   )}
                 >
-                  <Icon className={cn("size-4.5 shrink-0", isActive && "text-primary")} />
+                  <Icon strokeWidth={1.65} className={cn("size-4.5 shrink-0", isActive && "text-primary")} />
 
                   {!isCollapsed && (
                     <span className="truncate whitespace-nowrap flex-1">{link.title}</span>

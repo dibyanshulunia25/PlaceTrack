@@ -242,8 +242,8 @@ export default async function CompanyProfilePage({
           </div>
 
           {/* 6. External Insights */}
-          <div className="p-8 rounded-3xl bg-white/5 dark:bg-black/10 border border-white/10 shadow-clay-sm">
-            <h2 className="text-xl font-bold mb-6 flex items-center gap-2"><Globe className="size-5 text-indigo-500" /> External Insights</h2>
+          <div className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevation-card)]">
+            <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-foreground"><Globe className="size-5 text-primary" /> External Insights</h2>
             
             {profile.resources.length > 0 ? (
               <div className="space-y-4">

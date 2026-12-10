@@ -94,7 +94,7 @@ const STAGES: StageData[] = [
   },
   {
     id: "offer",
-    stageName: "Offer Unlocked",
+    stageName: "Offer Received",
     stepIndex: 4,
     company: "Atlassian",
     role: "Full-Stack Software Engineer",
@@ -102,7 +102,7 @@ const STAGES: StageData[] = [
     compensation: "$160k + $50k RSUs",
     statusPillClass: "pill-status-offer",
     statusLabel: "Selected · Offer Extended",
-    deadlineText: "Offer Accepted · Season Conquered! 🎉",
+    deadlineText: "Offer Accepted · Onboarding Scheduled",
     readinessScore: 98,
     oaInsights: {
       pattern: "All rounds passed · Top 3% cohort",

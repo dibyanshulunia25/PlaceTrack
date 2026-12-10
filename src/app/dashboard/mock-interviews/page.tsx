@@ -29,7 +29,7 @@ export default async function MockInterviewsHub() {
       {/* Compact PageHeader */}
       <PageHeader
         title="Interview Preparation Platform"
-        subtitle="Practice company-specific questions, track your mastery streak, and conquer technical rounds."
+        subtitle="Practice company-specific questions, track your study streak, and prepare for technical rounds."
         badge={
           <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary">
             Active Prep Hub

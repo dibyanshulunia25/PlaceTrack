@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Flame, TrendingUp, Target } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { SlidingNumber } from "@/components/ui/animation"
 
 export interface DayActivity {
   day: string
@@ -80,7 +81,9 @@ export function WeeklyPrepCard({
 
         {/* Big metric & delta */}
         <div className="flex items-baseline gap-2.5 my-3">
-          <span className="text-3xl font-black tracking-tight text-foreground">{totalSolvedThisWeek}</span>
+          <span className="text-3xl font-black tracking-tight text-foreground tabular-nums">
+            <SlidingNumber value={totalSolvedThisWeek} />
+          </span>
           <span className="text-xs font-semibold text-muted-foreground">solved this week</span>
           <span className="inline-flex items-center gap-0.5 text-xs font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded ml-auto">
             <TrendingUp className="size-3" />

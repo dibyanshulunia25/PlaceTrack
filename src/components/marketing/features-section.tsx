@@ -2,13 +2,13 @@
 
 import { Card } from "@/components/ui/card"
 import { SlideUp } from "@/components/ui/animation"
+import { Zap } from "lucide-react"
 import {
-  BrainCircuit,
-  Building2,
-  FileText,
-  ShieldCheck,
-  Zap,
-} from "lucide-react"
+  PipelineTrackIcon,
+  PeerIntelIcon,
+  ReadinessGaugeIcon,
+  CompanyArchiveIcon,
+} from "@/components/ui/brand-icons"
 
 export function FeaturesSection() {
   return (
@@ -26,7 +26,7 @@ export function FeaturesSection() {
               Everything you need to convert applications into offers
             </h2>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-              PlaceTrack replaces scattered bookmarks, lost spreadsheets, and blind test attempts with an intelligent student career operating system.
+              PlaceTrack replaces scattered bookmarks, lost spreadsheets, and blind test attempts with a structured placement workspace.
             </p>
           </SlideUp>
         </div>
@@ -40,7 +40,7 @@ export function FeaturesSection() {
               <Card className="p-6 h-full flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevation-card)] overflow-hidden">
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4 shadow-2xs shrink-0">
-                    <FileText className="size-5" />
+                    <PipelineTrackIcon className="size-5" />
                   </div>
                   <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2 leading-tight">
                     Segmented Application Pipeline
@@ -97,7 +97,7 @@ export function FeaturesSection() {
               <Card className="p-6 h-full flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevation-card)] overflow-hidden">
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-[var(--accent-copper)]/10 border border-[var(--accent-copper)]/20 flex items-center justify-center text-[var(--accent-copper)] mb-4 shadow-2xs shrink-0">
-                    <ShieldCheck className="size-5" />
+                    <PeerIntelIcon className="size-5" />
                   </div>
                   <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2 leading-tight">
                     Peer OA Intelligence
@@ -142,7 +142,7 @@ export function FeaturesSection() {
               <Card className="p-6 h-full flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevation-card)] overflow-hidden">
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4 shadow-2xs shrink-0">
-                    <BrainCircuit className="size-5" />
+                    <ReadinessGaugeIcon className="size-5" />
                   </div>
                   <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2 leading-tight">
                     Prep Readiness Gauge
@@ -156,7 +156,7 @@ export function FeaturesSection() {
                 <div className="mt-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 space-y-3">
                   <div className="flex items-center justify-between text-xs pb-1 border-b border-[var(--border-subtle)]">
                     <span className="font-semibold text-foreground">Weekly Practice Streak</span>
-                    <span className="text-xs font-bold text-primary">5 Days Active 🔥</span>
+                    <span className="text-xs font-bold text-primary">5 Days Active</span>
                   </div>
                   <div className="space-y-2">
                     <div>
@@ -189,7 +189,7 @@ export function FeaturesSection() {
               <Card className="p-6 h-full flex flex-col justify-between rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevation-card)] overflow-hidden">
                 <div>
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4 shadow-2xs shrink-0">
-                    <Building2 className="size-5" />
+                    <CompanyArchiveIcon className="size-5" />
                   </div>
                   <h3 className="text-xl md:text-2xl font-bold text-foreground mb-2 leading-tight">
                     Company Archives & Curated Resources

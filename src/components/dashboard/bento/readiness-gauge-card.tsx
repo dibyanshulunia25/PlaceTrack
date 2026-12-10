@@ -3,6 +3,7 @@
 import * as React from "react"
 import { BrainCircuit, Trophy, ArrowRight } from "lucide-react"
 import { Card } from "@/components/ui/card"
+import { SlidingNumber } from "@/components/ui/animation"
 import Link from "next/link"
 
 export interface Competency {
@@ -84,8 +85,8 @@ export function ReadinessGaugeCard({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-black text-foreground tracking-tight leading-none">
-                {clampedScore}%
+              <span className="text-2xl font-black text-foreground tracking-tight leading-none tabular-nums">
+                <SlidingNumber value={clampedScore} suffix="%" />
               </span>
               <span className="text-[10px] uppercase font-bold text-muted-foreground mt-0.5">
                 Ready

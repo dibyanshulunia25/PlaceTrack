@@ -59,8 +59,8 @@ export function TopContributors({ contributors, currentUserId }: TopContributors
                 </div>
                 <p className="text-xs font-bold text-foreground truncate max-w-[100px]">{top2.name}</p>
                 <span className="text-[11px] font-mono font-black text-foreground mt-0.5">{top2.score} pts</span>
-                <div className="w-full h-16 rounded-t-xl bg-slate-200/50 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-600 mt-2 flex items-center justify-center">
-                  <Medal className="size-5 text-slate-400" />
+                <div className="w-full h-16 rounded-t-xl bg-[var(--bg-elevated)] border border-b-0 border-[var(--border-subtle)] mt-2 flex items-center justify-center">
+                  <Medal className="size-5 text-muted-foreground" />
                 </div>
               </div>
             )}
@@ -68,7 +68,7 @@ export function TopContributors({ contributors, currentUserId }: TopContributors
             {/* Rank 1 (Gold) - Center Elevated */}
             {top1 && (
               <div className="flex flex-col items-center">
-                <Crown className="size-6 text-amber-500 mb-1 animate-bounce" />
+                <Crown className="size-5 text-[var(--accent-copper)] mb-1.5" />
                 <div className="relative mb-2">
                   <div className="size-16 rounded-full border-2 border-amber-400 dark:border-amber-500 overflow-hidden bg-[var(--bg-elevated)] flex items-center justify-center shadow-md ring-4 ring-amber-400/20">
                     {top1.image ? (
@@ -82,8 +82,8 @@ export function TopContributors({ contributors, currentUserId }: TopContributors
                   </span>
                 </div>
                 <p className="text-xs font-black text-foreground truncate max-w-[120px]">{top1.name}</p>
-                <span className="text-xs font-mono font-black text-primary mt-0.5">{top1.score} pts</span>
-                <div className="w-full h-24 rounded-t-xl bg-amber-500/10 dark:bg-amber-500/15 border-t-2 border-amber-400 mt-2 flex items-center justify-center">
+                <span className="text-xs font-mono font-black text-primary mt-0.5 tabular-nums">{top1.score} pts</span>
+                <div className="w-full h-24 rounded-t-xl bg-amber-500/10 dark:bg-amber-500/15 border border-b-0 border-amber-500/30 mt-2 flex items-center justify-center">
                   <Trophy className="size-6 text-amber-500" />
                 </div>
               </div>
@@ -105,8 +105,8 @@ export function TopContributors({ contributors, currentUserId }: TopContributors
                   </span>
                 </div>
                 <p className="text-xs font-bold text-foreground truncate max-w-[100px]">{top3.name}</p>
-                <span className="text-[11px] font-mono font-black text-foreground mt-0.5">{top3.score} pts</span>
-                <div className="w-full h-12 rounded-t-xl bg-amber-800/10 dark:bg-amber-700/20 border-t-2 border-[var(--accent-copper)] mt-2 flex items-center justify-center">
+                <span className="text-[11px] font-mono font-black text-foreground mt-0.5 tabular-nums">{top3.score} pts</span>
+                <div className="w-full h-12 rounded-t-xl bg-[var(--accent-copper)]/10 border border-b-0 border-[var(--accent-copper)]/30 mt-2 flex items-center justify-center">
                   <Medal className="size-5 text-[var(--accent-copper)]" />
                 </div>
               </div>

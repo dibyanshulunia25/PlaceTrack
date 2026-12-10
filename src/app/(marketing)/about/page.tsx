@@ -22,7 +22,7 @@ export default function AboutPage() {
             </p>
             <h2 className="text-2xl font-bold mb-4">Why We Built This</h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              After watching countless peers lose track of deadlines, forget to follow up, and struggle to manage their preparation resources, we realized there had to be a better way than a complex spreadsheet. PlaceTrack is the all-in-one dashboard we wish we had during our own placement journeys.
+              After watching countless peers lose track of deadlines, forget to follow up, and struggle to manage their preparation resources, we realized there had to be a better way than a complex spreadsheet. PlaceTrack is the focused placement workspace we wish we had during our own placement journeys.
             </p>
             <h2 className="text-2xl font-bold mb-4">The Future</h2>
             <p className="text-muted-foreground leading-relaxed">

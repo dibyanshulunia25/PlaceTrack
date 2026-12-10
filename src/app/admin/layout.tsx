@@ -26,15 +26,15 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen bg-[var(--bg-canvas)] text-foreground">
       {/* Admin Sidebar */}
-      <aside className="w-64 border-r border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl flex flex-col hidden md:flex">
-        <div className="p-6 border-b border-slate-200 dark:border-slate-800">
-          <Link href="/" className="flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors">
+      <aside className="w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col hidden md:flex">
+        <div className="p-6 border-b border-[var(--border-subtle)]">
+          <Link href="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
             <ChevronLeft className="h-4 w-4" />
             Back to App
           </Link>
-          <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+          <h2 className="text-xl font-bold tracking-tight text-foreground">
             Admin Portal
           </h2>
         </div>

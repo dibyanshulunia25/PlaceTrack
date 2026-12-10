@@ -1,7 +1,7 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { FadeIn, SlideUp } from "@/components/ui/animation"
+import { FadeIn, SlideUp, TextEffect } from "@/components/ui/animation"
 import { ArrowRight, Sparkles, Compass } from "lucide-react"
 import Link from "next/link"
 import { CareerTrajectoryCanvas } from "./career-trajectory-canvas"
@@ -28,19 +28,19 @@ export function HeroSection() {
         </FadeIn>
 
         {/* Editorial Headline */}
-        <SlideUp delay={0.15} className="max-w-4xl">
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-foreground mb-6 leading-[1.08]">
-            Master your placement journey with{" "}
-            <span className="text-primary">
+        <div className="max-w-4xl">
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-foreground mb-6 leading-[1.06]">
+            <TextEffect>Master your placement journey with</TextEffect>{" "}
+            <span className="font-[family-name:var(--font-editorial)] italic font-normal text-primary tracking-normal text-[1.08em]">
               PlaceTrack
             </span>
           </h1>
-        </SlideUp>
+        </div>
 
         {/* Subtitle */}
         <SlideUp delay={0.25} className="max-w-2xl">
           <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 leading-relaxed">
-            The modern student command center for tracking applications, analyzing peer assessment intelligence, and crushing technical rounds without spreadsheet chaos.
+            The modern student command center for tracking applications, analyzing peer assessment intelligence, and preparing for technical rounds without spreadsheet chaos.
           </p>
         </SlideUp>
 

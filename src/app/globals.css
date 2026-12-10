@@ -22,14 +22,14 @@
   --color-card-foreground: var(--card-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-glass: var(--glass);
   
-  --shadow-clay: var(--shadow-clay);
-  --shadow-clay-inset: var(--shadow-clay-inset);
   --shadow-elevation-card: var(--shadow-elevation-card);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-syne), system-ui, sans-serif;
+  --font-editorial: var(--font-instrument-serif), Georgia, serif;
+  --font-heading: var(--font-syne), system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @theme inline {
@@ -109,11 +109,8 @@
   --accent-foreground: var(--text-primary);
   --radius: 1rem;
 
-  /* Glassmorphism & Elevation */
-  --glass: rgba(255, 255, 255, 0.85);
+  /* Elevation */
   --shadow-elevation-card: 0 2px 8px rgba(28, 27, 24, 0.04), 0 1px 2px rgba(28, 27, 24, 0.02);
-  --shadow-clay: 0 3px 10px rgba(28, 27, 24, 0.05);
-  --shadow-clay-inset: inset 0 1px 2px rgba(28, 27, 24, 0.06);
 }
 
 .dark {
@@ -173,11 +170,8 @@
   --accent: var(--bg-elevated);
   --accent-foreground: var(--text-primary);
 
-  /* Glassmorphism & Elevation */
-  --glass: rgba(25, 27, 31, 0.85);
+  /* Elevation */
   --shadow-elevation-card: 0 2px 10px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-clay: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-clay-inset: inset 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 @layer base {
@@ -187,11 +181,18 @@
   }
   html {
     scroll-behavior: smooth;
+    scrollbar-color: var(--border-subtle) transparent;
   }
   body {
     background-color: var(--background);
     color: var(--foreground);
-    @apply transition-colors duration-300;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply transition-colors duration-200;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
 }
 

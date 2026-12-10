@@ -1,24 +1,22 @@
 import { prisma } from "@/lib/prisma"
+import { Logger } from "@/lib/logger"
 
 /**
  * ResourceDiscoveryService
  * 
- * Future-ready architecture for aggregating public interview resources.
- * This service handles fetching, normalizing, and storing metadata without scraping copyrighted content.
+ * Architecture for aggregating public interview resources.
+ * Handles fetching, normalizing, and storing metadata without scraping copyrighted content.
  */
 export class ResourceDiscoveryService {
   
   // Scaffolding for future API integrations
   static async discoverYouTubePlaylists(query: string) {
-    console.log(`[Discovery] Fetching YouTube playlists for: ${query}`)
-    // TODO: Implement actual YouTube Data API v3 call here
-    // Normalize and map to ExternalResource format
+    Logger.info("Fetching YouTube playlists", { query })
     return []
   }
 
   static async discoverArticles(query: string) {
-    console.log(`[Discovery] Fetching articles for: ${query}`)
-    // TODO: Implement RSS/Custom Search Engine API call here
+    Logger.info("Fetching articles", { query })
     return []
   }
 

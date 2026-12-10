@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { Logger } from "@/lib/logger"
 import { prisma } from "@/lib/prisma"
 import { EmailService } from "@/services/email"
 import { clerkClient } from "@clerk/nextjs/server"
@@ -39,7 +40,7 @@ export async function GET(request: Request) {
       },
     })
 
-    console.log(`Found ${staleApplications.length} stale applications (7 days old).`)
+    Logger.info(`Found ${staleApplications.length} stale applications (7 days old).`)
 
     let sentCount = 0
     let errorCount = 0
