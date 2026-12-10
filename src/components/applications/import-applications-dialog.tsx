@@ -32,6 +32,7 @@ import {
   mapRowsToApplications,
   ParsedImportRow,
   SAMPLE_IMPORT_CSV,
+  SheetData,
 } from "@/lib/application-import"
 import {
   bulkCreateApplications,
@@ -61,6 +62,9 @@ export function ImportApplicationsDialog() {
 
   const [headers, setHeaders] = React.useState<string[]>([])
   const [rawRows, setRawRows] = React.useState<Record<string, unknown>[]>([])
+  const [sheets, setSheets] = React.useState<SheetData[]>([])
+  const [selectedSheet, setSelectedSheet] = React.useState<string>("")
+  const sheetNames = React.useMemo(() => sheets.map((s) => s.name), [sheets])
   const [mapping, setMapping] = React.useState<ColumnMapping>({
     companyName: "",
     role: "",
@@ -94,6 +98,8 @@ export function ImportApplicationsDialog() {
   }, [parsedRows])
 
   const resetLoadedData = () => {
+    setSheets([])
+    setSelectedSheet("")
     setHeaders([])
     setRawRows([])
     setSourceLabel("")
@@ -136,29 +142,78 @@ export function ImportApplicationsDialog() {
     }
   }
 
+  const selectSheetFromList = (
+    loadedSheets: SheetData[],
+    sheetName: string,
+    label: string
+  ) => {
+    setSelectedSheet(sheetName)
+    const found = loadedSheets.find((s) => s.name === sheetName)
+
+    if (!found || found.rows.length === 0) {
+      setHeaders([])
+      setRawRows([])
+      setSourceLabel(label)
+      setExcludedRows(new Set())
+      setSuccessCount(null)
+      setError(`Sheet "${sheetName}" has no data rows. Please select another sheet.`)
+      return
+    }
+
+    if (found.headers.length === 0) {
+      setHeaders([])
+      setRawRows([])
+      setSourceLabel(label)
+      setExcludedRows(new Set())
+      setSuccessCount(null)
+      setError(`Could not find column headers in sheet "${sheetName}".`)
+      return
+    }
+
+    applyLoadedDataset(found.headers, found.rows, label)
+  }
+
+  const handleSelectSheet = (sheetName: string) => {
+    if (sheets.length === 0) return
+    selectSheetFromList(sheets, sheetName, sourceLabel)
+  }
+
   const processFile = async (file: File) => {
     setError(null)
     setIsLoadingSource(true)
     try {
       const buffer = await file.arrayBuffer()
       const workbook = XLSX.read(buffer, { type: "array", cellDates: true })
-      const firstSheetName = workbook.SheetNames[0]
-      if (!firstSheetName) {
+      if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
         throw new Error("The uploaded workbook has no sheets.")
       }
-      const sheet = workbook.Sheets[firstSheetName]
-      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-        defval: "",
+
+      const loadedSheets: SheetData[] = workbook.SheetNames.map((name) => {
+        const sheet = workbook.Sheets[name]
+        const rows = sheet
+          ? XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" })
+          : []
+        const detectedHeaders =
+          rows.length > 0
+            ? Object.keys(rows[0]).filter((h) => h.trim() !== "")
+            : []
+        return {
+          name,
+          headers: detectedHeaders,
+          rows: rows.slice(0, 500),
+        }
       })
-      if (!rows || rows.length === 0) {
-        throw new Error("No data rows found in the uploaded file.")
-      }
-      const detectedHeaders = Object.keys(rows[0]).filter((h) => h.trim() !== "")
-      if (detectedHeaders.length === 0) {
-        throw new Error("Could not find column headers in the first row.")
-      }
-      applyLoadedDataset(detectedHeaders, rows, file.name)
+
+      setSheets(loadedSheets)
+
+      const firstPopulatedSheet =
+        loadedSheets.find((s) => s.rows.length > 0 && s.headers.length > 0)?.name ||
+        loadedSheets[0].name
+
+      selectSheetFromList(loadedSheets, firstPopulatedSheet, file.name)
     } catch (err: any) {
+      setSheets([])
+      setSelectedSheet("")
       setError(err?.message || "Failed to parse spreadsheet file.")
     } finally {
       setIsLoadingSource(false)
@@ -190,11 +245,13 @@ export function ImportApplicationsDialog() {
     setError(null)
     setIsLoadingSource(true)
     try {
-      const { headers: sheetHeaders, rows } = await fetchGoogleSheetApplications(
-        sheetUrl
-      )
-      applyLoadedDataset(sheetHeaders, rows, "Google Sheet")
+      const { sheets: loadedSheets, defaultSheet } =
+        await fetchGoogleSheetApplications(sheetUrl)
+      setSheets(loadedSheets)
+      selectSheetFromList(loadedSheets, defaultSheet, "Google Sheet")
     } catch (err: any) {
+      setSheets([])
+      setSelectedSheet("")
       setError(err?.message || "Failed to load Google Sheet.")
     } finally {
       setIsLoadingSource(false)
@@ -251,7 +308,7 @@ export function ImportApplicationsDialog() {
     }
   }
 
-  const hasLoadedData = rawRows.length > 0
+  const hasLoadedData = rawRows.length > 0 || sheetNames.length > 0
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -423,9 +480,10 @@ export function ImportApplicationsDialog() {
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     Make sure your Google Sheet sharing is set to{" "}
                     <strong className="text-foreground">Anyone with the link can view</strong>.
-                    If your sheet is private, export it via{" "}
-                    <span className="font-mono">File → Download → .xlsx / .csv</span> and use the
-                    File tab.
+                    If your sheet has multiple tabs, open the specific tab you want before copying
+                    the URL so its <span className="font-mono">gid</span> is included. If private,
+                    export via <span className="font-mono">File → Download → .xlsx / .csv</span>{" "}
+                    and use the File tab.
                   </p>
                 </div>
               </form>
@@ -435,10 +493,29 @@ export function ImportApplicationsDialog() {
           <div className="flex flex-col gap-3 min-h-0 flex-1 overflow-hidden">
             {/* Loaded Dataset Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-bold text-foreground truncate max-w-[200px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-foreground truncate max-w-[180px]">
                   {sourceLabel}
                 </span>
+
+                {sheetNames.length > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-muted-foreground">Sheet:</span>
+                    <select
+                      value={selectedSheet}
+                      onChange={(e) => handleSelectSheet(e.target.value)}
+                      aria-label="Select worksheet"
+                      className="h-7 px-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      {sheetNames.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold border border-primary/20">
                   {selectedValidRows.length} ready
                 </span>
@@ -450,19 +527,21 @@ export function ImportApplicationsDialog() {
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowMappingEditor((v) => !v)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors",
-                    showMappingEditor
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  <SlidersHorizontal className="size-3" />
-                  <span>Column Mapping</span>
-                </button>
+                {rawRows.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowMappingEditor((v) => !v)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors",
+                      showMappingEditor
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <SlidersHorizontal className="size-3" />
+                    <span>Column Mapping</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={resetLoadedData}

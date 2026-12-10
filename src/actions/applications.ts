@@ -7,7 +7,7 @@ import { ApplicationStatus } from "@prisma/client"
 import * as XLSX from "xlsx"
 
 import { ApplicationSchema, BulkApplicationsSchema } from "@/lib/validations"
-import { extractGoogleSheetInfo } from "@/lib/application-import"
+import { extractGoogleSheetInfo, SheetData } from "@/lib/application-import"
 
 export async function createApplication(rawData: {
   companyName: string
@@ -135,8 +135,8 @@ export async function deleteApplication(id: string) {
 }
 
 export async function fetchGoogleSheetApplications(sheetUrl: string): Promise<{
-  headers: string[]
-  rows: Record<string, unknown>[]
+  sheets: SheetData[]
+  defaultSheet: string
 }> {
   const user = await currentUser()
   if (!user) throw new Error("Unauthorized")
@@ -148,19 +148,14 @@ export async function fetchGoogleSheetApplications(sheetUrl: string): Promise<{
     )
   }
 
-  const exportUrl = `https://docs.google.com/spreadsheets/d/${info.spreadsheetId}/export?format=csv${
-    info.gid ? `&gid=${info.gid}` : ""
-  }`
+  const xlsxUrl = `https://docs.google.com/spreadsheets/d/${info.spreadsheetId}/export?format=xlsx`
 
   let response: Response
   try {
-    response = await fetch(exportUrl, {
+    response = await fetch(xlsxUrl, {
       method: "GET",
-      headers: {
-        Accept: "text/csv,text/plain,*/*",
-      },
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
     })
   } catch {
     throw new Error(
@@ -175,36 +170,81 @@ export async function fetchGoogleSheetApplications(sheetUrl: string): Promise<{
   }
 
   const contentType = response.headers.get("content-type") || ""
-  const csvText = await response.text()
-
-  if (
-    contentType.includes("text/html") ||
-    csvText.trimStart().toLowerCase().startsWith("<!doctype html") ||
-    csvText.trimStart().toLowerCase().startsWith("<html")
-  ) {
+  if (contentType.includes("text/html")) {
     throw new Error(
       "This Google Sheet is private. Please set link sharing to 'Anyone with the link can view', or export it as .xlsx / .csv and upload the file."
     )
   }
 
-  const workbook = XLSX.read(csvText, { type: "string" })
-  const firstSheetName = workbook.SheetNames[0]
-  if (!firstSheetName) {
+  const buffer = await response.arrayBuffer()
+  const workbook = XLSX.read(buffer, { type: "array" })
+
+  if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
     throw new Error("The Google Sheet appears to be empty.")
   }
 
-  const sheet = workbook.Sheets[firstSheetName]
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-    defval: "",
-    raw: false,
+  const sheets: SheetData[] = workbook.SheetNames.map((name) => {
+    const sheet = workbook.Sheets[name]
+    const rows = sheet
+      ? XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+          defval: "",
+          raw: false,
+        })
+      : []
+    const headers =
+      rows.length > 0
+        ? Object.keys(rows[0]).filter((h) => h.trim() !== "")
+        : []
+    return {
+      name,
+      headers,
+      rows: rows.slice(0, 500),
+    }
   })
 
-  if (!rows || rows.length === 0) {
-    throw new Error("No rows found in this Google Sheet.")
+  let defaultSheet =
+    sheets.find((s) => s.rows.length > 0 && s.headers.length > 0)?.name ||
+    sheets[0].name
+
+  // If URL includes a specific gid, match that tab so it is pre-selected
+  if (info.gid && sheets.length > 1) {
+    try {
+      const csvRes = await fetch(
+        `https://docs.google.com/spreadsheets/d/${info.spreadsheetId}/export?format=csv&gid=${info.gid}`,
+        { cache: "no-store", signal: AbortSignal.timeout(8000) }
+      )
+      if (csvRes.ok) {
+        const csvText = await csvRes.text()
+        const csvWb = XLSX.read(csvText, { type: "string" })
+        const csvSheet = csvWb.Sheets[csvWb.SheetNames[0]]
+        const csvRows = csvSheet
+          ? XLSX.utils.sheet_to_json<Record<string, unknown>>(csvSheet, {
+              defval: "",
+              raw: false,
+            })
+          : []
+        if (csvRows.length > 0) {
+          const sig = JSON.stringify(Object.values(csvRows[0]).slice(0, 4))
+          const matched = sheets.find(
+            (s) =>
+              s.rows.length > 0 &&
+              JSON.stringify(Object.values(s.rows[0]).slice(0, 4)) === sig
+          )
+          if (matched) {
+            defaultSheet = matched.name
+          }
+        }
+      }
+    } catch {
+      // Ignore optional gid matching failure; user can still pick any tab from dropdown
+    }
   }
 
-  const headers = Object.keys(rows[0]).filter((h) => h.trim() !== "")
-  return { headers, rows }
+  if (sheets.every((s) => s.rows.length === 0)) {
+    throw new Error("No data rows found in this Google Sheet.")
+  }
+
+  return { sheets, defaultSheet }
 }
 
 export async function bulkCreateApplications(

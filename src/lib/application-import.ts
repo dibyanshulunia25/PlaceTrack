@@ -12,6 +12,12 @@ export type ImportFieldKey =
 
 export type ColumnMapping = Record<ImportFieldKey, string>
 
+export interface SheetData {
+  name: string
+  headers: string[]
+  rows: Record<string, unknown>[]
+}
+
 export interface ParsedImportRow {
   rowIndex: number
   companyName: string
