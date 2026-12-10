@@ -2,6 +2,7 @@ import { currentUser } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { NewApplicationButton } from "@/components/applications/new-application-button"
+import { ImportApplicationsDialog } from "@/components/applications/import-applications-dialog"
 import { PageHeader } from "@/components/dashboard/page-header"
 import { ApplicationsView } from "@/components/applications/applications-view"
 
@@ -31,7 +32,12 @@ export default async function ApplicationsPage() {
             {applications.length} {applications.length === 1 ? "role" : "roles"}
           </span>
         }
-        actions={<NewApplicationButton />}
+        actions={
+          <div className="flex items-center gap-2">
+            <ImportApplicationsDialog />
+            <NewApplicationButton />
+          </div>
+        }
       />
 
       <ApplicationsView initialApplications={applications} />

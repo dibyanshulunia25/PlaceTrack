@@ -104,3 +104,20 @@ export const PracticeSessionSchema = z.object({
   companyId: z.string().cuid().optional(),
   score: z.coerce.number().min(0)
 })
+
+// Bulk Application Import Schema (tolerant of missing optional milestone dates)
+export const BulkApplicationItemSchema = z.object({
+  companyName: zSanitizedString.pipe(z.string().trim().min(1, "Company name is required").max(100)),
+  role: zSanitizedString.pipe(z.string().trim().min(1, "Role is required").max(100)),
+  status: z.nativeEnum(ApplicationStatus).default(ApplicationStatus.APPLIED),
+  location: zSanitizedString.pipe(z.string().trim().max(100)).nullable().optional(),
+  salary: zSanitizedString.pipe(z.string().trim().max(100)).nullable().optional(),
+  appliedAt: z.coerce.date(),
+  assessmentDate: z.coerce.date().nullable().optional(),
+  interviewDate: z.coerce.date().nullable().optional(),
+})
+
+export const BulkApplicationsSchema = z
+  .array(BulkApplicationItemSchema)
+  .min(1, "At least one valid application is required")
+  .max(500, "You can import up to 500 applications at a time")
